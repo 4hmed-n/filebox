@@ -1,0 +1,24 @@
+{
+  "name": "filebox — browser-only file toolbox",
+  "short_name": "filebox",
+  "description": "Eight file tools that run entirely in your browser. Merge and split PDFs, resize and convert images, format JSON, convert CSV, diff text. Nothing is ever uploaded.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

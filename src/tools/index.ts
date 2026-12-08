@@ -1,4 +1,5 @@
 import './json-format';
+import './csv-to-json';
 
 /**
  * Importing this module registers every tool with the registry.

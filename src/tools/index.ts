@@ -1,5 +1,8 @@
 import './pdf-merge';
 import './pdf-split';
+import './image-resize';
+import './image-convert';
+import './image-strip-exif';
 import './json-format';
 import './csv-to-json';
 import './diff-viewer';

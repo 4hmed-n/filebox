@@ -1,5 +1,8 @@
+import './pdf-merge';
+import './pdf-split';
 import './json-format';
 import './csv-to-json';
+import './diff-viewer';
 
 /**
  * Importing this module registers every tool with the registry.

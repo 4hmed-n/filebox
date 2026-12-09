@@ -4,7 +4,7 @@
 
 import { register, listTools, getTool } from '../registry';
 import { type ToolPlugin, ToolError } from '../types';
-import { getFiles, getText, throwIfAborted } from '../lib/values';
+import { getText, throwIfAborted } from '../lib/values';
 
 // simple command parser - not real NLP lol
 function parseCommand(text: string): { toolId: string | null; params: Record<string, any> } {

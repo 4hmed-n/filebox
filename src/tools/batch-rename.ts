@@ -13,8 +13,7 @@
 
 import { register } from '../registry';
 import { ToolError, type ToolPlugin } from '../types';
-import { getFiles, getTextOrFile, getChoiceOr, throwIfAborted } from '../lib/values';
-import { withSuffix } from '../lib/result';
+import { getFiles, getChoiceOr, throwIfAborted } from '../lib/values';
 
 const RENAME_MODES = [
   { value: 'replace', label: 'Find & Replace' },

@@ -16,7 +16,7 @@ import { getFiles, throwIfAborted } from '../lib/values';
 function simpleHash(bytes: Uint8Array): string {
   let hash = 0;
   for (let i = 0; i < bytes.length; i++) {
-    hash = ((hash << 5) - hash) + bytes[i];
+    hash = ((hash << 5) - hash) + (bytes[i] || 0);
     hash = hash & hash; // Convert to 32bit integer
   }
   return hash.toString(36);
@@ -39,7 +39,7 @@ export const duplicateFinder: ToolPlugin = {
   ],
   async run(ctx) {
     const files = getFiles(ctx, 'files');
-    if (files.length < 3) {
+    if (!files || files.length < 3) {
       throw new ToolError('Need at least 3 files to find duplicates.');
     }
 
@@ -49,13 +49,13 @@ export const duplicateFinder: ToolPlugin = {
     const hashGroups = new Map<string, Array<{ name: string; size: number }>>();
 
     for (let i = 0; i < files.length; i++) {
-      const file = files[i];
+      const file = files[i]!;
       const hash = simpleHash(file.bytes);
 
       if (!hashGroups.has(hash)) {
         hashGroups.set(hash, []);
       }
-      hashGroups.get(hash)!.push({ name: file.name, size: file.bytes.length });
+      hashGroups.get(hash)!.push({ name: file.name, size: file.bytes!.length });
 
       ctx.onProgress((i + 1) / files.length, `Hashed ${i + 1}/${files.length}`);
     }

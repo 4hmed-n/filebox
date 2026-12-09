@@ -2,7 +2,7 @@
 // not real ML but works surprisingly well for basic stuff
 
 import { register } from '../registry';
-import { type ToolPlugin, ToolError } from '../types';
+import { type ToolPlugin } from '../types';
 import { getFiles, throwIfAborted } from '../lib/values';
 
 interface FileCategory {
@@ -56,7 +56,7 @@ export const smartOrganizer: ToolPlugin = {
     const grouped = new Map<string, Array<{ name: string; size: number }>>();
 
     for (const file of files) {
-      const cat = categorizeFile(file.name, file.type);
+      const cat = categorizeFile(file.name, file.mimeType || '');
       if (!grouped.has(cat.name)) {
         grouped.set(cat.name, []);
       }
@@ -73,7 +73,7 @@ export const smartOrganizer: ToolPlugin = {
 
     let totalSize = 0;
     for (const [catName, catFiles] of grouped) {
-      const cat = CATEGORIES.find(c => c.name === catName) || CATEGORIES[0];
+      const cat = CATEGORIES.find(c => c.name === catName) || { name: 'Other', extensions: [], mimeTypes: [], icon: '📁' };
       const catSize = catFiles.reduce((sum, f) => sum + f.size, 0);
       totalSize += catSize;
 

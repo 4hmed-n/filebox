@@ -27,9 +27,9 @@ function extractDominantColors(imageData: ImageData, numColors: number = 5): Col
 
   // sample every 10th pixel to speed things up
   for (let i = 0; i < data.length; i += 40) {
-    const r = Math.round(data[i] / 32) * 32;  // quantize to reduce colors
-    const g = Math.round(data[i + 1] / 32) * 32;
-    const b = Math.round(data[i + 2] / 32) * 32;
+    const r = Math.round((data[i] || 0) / 32) * 32;  // quantize to reduce colors
+    const g = Math.round((data[i + 1] || 0) / 32) * 32;
+    const b = Math.round((data[i + 2] || 0) / 32) * 32;
 
     const key = `${r},${g},${b}`;
     if (!colorMap.has(key)) {
@@ -79,7 +79,7 @@ export const colorPicker: ToolPlugin = {
 
     // create image and extract colors
     const img = new Image();
-    const url = URL.createObjectURL(new Blob([file.bytes]));
+    const url = URL.createObjectURL(new Blob([file.bytes.buffer as ArrayBuffer]));
 
     await new Promise<void>((resolve, reject) => {
       img.onload = () => resolve();

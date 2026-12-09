@@ -33,21 +33,6 @@ function levenshtein(a: string, b: string): number {
   return matrix[b.length][a.length];
 }
 
-// check if query fuzzy matches target
-function fuzzyMatch(query: string, target: string, threshold: number = 0.6): boolean {
-  const queryLower = query.toLowerCase();
-  const targetLower = target.toLowerCase();
-
-  // exact substring match
-  if (targetLower.includes(queryLower)) return true;
-
-  // fuzzy match
-  const distance = levenshtein(queryLower, targetLower);
-  const similarity = 1 - distance / Math.max(queryLower.length, targetLower.length);
-
-  return similarity >= threshold;
-}
-
 export const fuzzySearch: ToolPlugin = {
   id: 'fuzzy-search',
   title: 'Fuzzy Search',

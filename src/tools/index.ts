@@ -6,6 +6,9 @@ import './image-strip-exif';
 import './json-format';
 import './csv-to-json';
 import './diff-viewer';
+import './batch-rename';
+import './duplicate-finder';
+import './qr-generator';
 
 /**
  * Importing this module registers every tool with the registry.

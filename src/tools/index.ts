@@ -9,6 +9,7 @@ import './diff-viewer';
 import './batch-rename';
 import './duplicate-finder';
 import './qr-generator';
+import './smart-organizer';
 
 /**
  * Importing this module registers every tool with the registry.

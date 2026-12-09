@@ -485,11 +485,12 @@ textarea.control {
   background: var(--surface-solid);
   color: var(--text);
   border-radius: var(--radius-sm);
-  padding: 10px 20px;
+  padding: 12px 24px;
   cursor: pointer;
   transition: all var(--transition-fast);
   position: relative;
   overflow: hidden;
+  min-height: 44px; /* WCAG touch target minimum */
 }
 
 .btn::before {

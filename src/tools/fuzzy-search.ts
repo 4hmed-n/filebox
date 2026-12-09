@@ -18,19 +18,22 @@ function levenshtein(a: string, b: string): number {
 
   for (let i = 1; i <= b.length; i++) {
     for (let j = 1; j <= a.length; j++) {
+      const prevRow = matrix[i - 1]!;
+      const currRow = matrix[i]!;
+
       if (b.charAt(i - 1) === a.charAt(j - 1)) {
-        matrix[i][j] = matrix[i - 1][j - 1];
+        currRow[j] = prevRow[j - 1]!;
       } else {
-        matrix[i][j] = Math.min(
-          matrix[i - 1][j - 1] + 1,
-          matrix[i][j - 1] + 1,
-          matrix[i - 1][j] + 1
+        currRow[j] = Math.min(
+          prevRow[j - 1]! + 1,
+          currRow[j - 1]! + 1,
+          prevRow[j]! + 1
         );
       }
     }
   }
 
-  return matrix[b.length][a.length];
+  return matrix[b.length]![a.length]!;
 }
 
 export const fuzzySearch: ToolPlugin = {

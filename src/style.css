@@ -2,7 +2,7 @@
 :root {
   color-scheme: light dark;
 
-  // light mode - vibrant jewel tones
+  /* light mode - vibrant jewel tones */
   --bg: #f8fafc;
   --surface: rgba(255, 255, 255, 0.8);
   --surface-solid: #ffffff;
@@ -11,35 +11,35 @@
   --border: rgba(148, 163, 184, 0.2);
   --border-solid: #e2e8f0;
 
-  // accent - electric blue with gradient
+  /* accent - electric blue with gradient */
   --accent: #3b82f6;
   --accent-hover: #2563eb;
   --accent-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   --accent-contrast: #ffffff;
 
-  // semantic colors
+  /* semantic colors */
   --danger: #ef4444;
   --danger-hover: #dc2626;
   --ok: #10b981;
   --ok-hover: #059669;
   --warning: #f59e0b;
 
-  // effects
+  /* effects */
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
   --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.3);
 
-  // spacing
+  /* spacing */
   --radius-sm: 6px;
   --radius: 12px;
   --radius-lg: 16px;
 
-  // typography
+  /* typography */
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, monospace;
 
-  // animations
+  /* animations */
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -89,12 +89,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-// smooth scrolling
+/* smooth scrolling */
 html {
   scroll-behavior: smooth;
 }
 
-// ------------------------------------------------------------------ layout
+/* ------------------------------------------------------------------ layout */
 #app {
   max-width: 1200px;
   margin: 0 auto;
@@ -161,7 +161,7 @@ html {
   text-align: center;
 }
 
-// --------------------------------------------------------------- tool nav
+/* --------------------------------------------------------------- tool nav */
 .tool-nav {
   position: sticky;
   top: 24px;
@@ -266,7 +266,7 @@ html {
   z-index: 1;
 }
 
-// --------------------------------------------------------------- tool panel
+/* --------------------------------------------------------------- tool panel */
 .tool-panel {
   background: var(--surface);
   backdrop-filter: blur(12px);
@@ -365,7 +365,7 @@ textarea.control {
   gap: 8px;
 }
 
-// --------------------------------------------------------------- dropzone
+/* --------------------------------------------------------------- dropzone */
 .dropzone {
   border: 2px dashed var(--border-solid);
   border-radius: var(--radius);
@@ -469,7 +469,7 @@ textarea.control {
   font-variant-numeric: tabular-nums;
 }
 
-// --------------------------------------------------------------- buttons
+/* --------------------------------------------------------------- buttons */
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -545,7 +545,7 @@ textarea.control {
   background: var(--bg);
 }
 
-// --------------------------------------------------------------- progress
+/* --------------------------------------------------------------- progress */
 .progress {
   display: flex;
   align-items: center;
@@ -585,7 +585,7 @@ textarea.control {
   font-variant-numeric: tabular-nums;
 }
 
-// --------------------------------------------------------------- status
+/* --------------------------------------------------------------- status */
 .status {
   margin-top: 16px;
   min-height: 1.5em;
@@ -606,7 +606,7 @@ textarea.control {
   75% { transform: translateX(5px); }
 }
 
-// --------------------------------------------------------------- result
+/* --------------------------------------------------------------- result */
 .result {
   margin-top: 28px;
   padding-top: 24px;
@@ -668,7 +668,7 @@ textarea.control {
   text-decoration: underline;
 }
 
-// --------------------------------------------------------------- preview
+/* --------------------------------------------------------------- preview */
 .preview {
   margin: 0;
   max-height: 480px;
@@ -724,7 +724,7 @@ textarea.control {
   font-size: 15px;
 }
 
-// --------------------------------------------------------------- scrollbar
+/* --------------------------------------------------------------- scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -743,7 +743,7 @@ textarea.control {
   background: var(--text-secondary);
 }
 
-// --------------------------------------------------------------- selection
+/* --------------------------------------------------------------- selection */
 ::selection {
   background: color-mix(in srgb, var(--accent) 30%, transparent);
   color: var(--text);

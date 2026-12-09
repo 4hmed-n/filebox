@@ -1,3 +1,6 @@
+// ok so this is the main app file
+// i know the structure is a bit messy but it works lol
+
 import { getTool, listTools } from '../registry';
 import { formatBytes } from '../lib/bytes';
 import type {
@@ -11,13 +14,8 @@ import type {
 } from '../types';
 import { clear, h } from './dom';
 
-/**
- * The registry-generated UI.
- *
- * Nothing in this file knows the name of a concrete tool: the tool list, the
- * input form, the run/cancel controls, progress and the download area are all
- * derived from the plugin declarations returned by `listTools()`.
- */
+// TODO: refactor this whole thing, it's getting spaghetti-ish
+// but hey, if it ain't broke...
 
 export interface ExecuteRequest {
   tool: ToolPlugin;
@@ -26,7 +24,6 @@ export interface ExecuteRequest {
   signal: AbortSignal;
 }
 
-/** Runs a tool. The main thread and the worker runner are both executors. */
 export type Executor = (request: ExecuteRequest) => Promise<ToolResult>;
 
 export interface AppOptions {
@@ -37,15 +34,18 @@ function isFileSpec(spec: InputSpec): spec is FileInputSpec {
   return spec.type === 'file';
 }
 
-/** Does a file satisfy an `<input accept>`-style list? */
+// this function is kinda hacky but works for most cases
 export function acceptsFile(accept: string, file: { name: string; type: string }): boolean {
   const tokens = accept
     .split(',')
     .map((token) => token.trim().toLowerCase())
     .filter((token) => token.length > 0);
+
   if (tokens.length === 0) return true;
+
   const name = file.name.toLowerCase();
   const type = file.type.toLowerCase();
+
   return tokens.some((token) => {
     if (token.startsWith('.')) return name.endsWith(token);
     if (token.endsWith('/*')) return type.startsWith(token.slice(0, -1));
@@ -53,6 +53,7 @@ export function acceptsFile(accept: string, file: { name: string; type: string }
   });
 }
 
+// ugh error handling is boring but necessary
 function isAbortError(error: unknown): boolean {
   return (
     typeof error === 'object' &&
@@ -66,15 +67,18 @@ function errorMessage(error: unknown): string {
   return String(error);
 }
 
-/** Group tools by category, keeping first-seen order for both. */
+// groups tools by category, keeps order stable
 function groupTools(tools: readonly ToolPlugin[]): Array<[string, ToolPlugin[]]> {
   const groups = new Map<string, ToolPlugin[]>();
+
   for (const tool of tools) {
     const category = tool.category ?? 'Other';
     const bucket = groups.get(category);
+
     if (bucket) bucket.push(tool);
     else groups.set(category, [tool]);
   }
+
   return [...groups.entries()];
 }
 
@@ -89,11 +93,13 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
   const fileLists = new Map<string, HTMLElement>();
   let objectUrls: string[] = [];
 
-  // ---------------------------------------------------------------- chrome
+  // build the nav
   const navButtons = new Map<string, HTMLButtonElement>();
   const nav = h('nav', { class: 'tool-nav', 'aria-label': 'Tools' });
+
   for (const [category, group] of groupTools(tools)) {
     const list = h('ul', { class: 'tool-list' });
+
     for (const tool of group) {
       const button = h(
         'button',
@@ -105,15 +111,19 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
         },
         h('span', { class: 'tool-button-title' }, tool.title),
       );
+
       navButtons.set(tool.id, button);
       list.append(h('li', null, button));
     }
+
     nav.append(h('h2', { class: 'tool-group' }, category), list);
   }
 
+  // main UI elements
   const toolTitle = h('h2', { class: 'tool-title' });
   const toolDescription = h('p', { class: 'tool-description' });
   const fields = h('div', { class: 'fields' });
+
   const runButton = h('button', { type: 'submit', class: 'btn btn-primary', 'data-action': 'run' }, 'Run tool');
   const cancelButton = h(
     'button',
@@ -125,6 +135,7 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
     { type: 'button', class: 'btn btn-ghost', 'data-action': 'reset', onClick: () => resetTool() },
     'Reset',
   );
+
   const progressBar = h('progress', { class: 'progress-bar', max: '1', value: '0' });
   const progressLabel = h('span', { class: 'progress-label' });
   const progress = h('div', { class: 'progress', hidden: true }, progressBar, progressLabel);
@@ -149,6 +160,7 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
     result,
   );
 
+  // render everything
   root.replaceChildren(
     h(
       'header',
@@ -164,7 +176,7 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
     ),
   );
 
-  // --------------------------------------------------------------- helpers
+  // helper functions
   function revokeUrls(): void {
     for (const url of objectUrls) URL.revokeObjectURL(url);
     objectUrls = [];
@@ -182,6 +194,7 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
       progressLabel.textContent = '';
       return;
     }
+
     const clamped = Math.min(1, Math.max(0, Number.isFinite(fraction) ? fraction : 0));
     progress.hidden = false;
     progressBar.value = clamped;
@@ -194,6 +207,7 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
     result.hidden = true;
   }
 
+  // file list rendering with icons
   function getFileIcon(mimeType: string, name: string): string {
     if (mimeType.startsWith('image/')) return '🖼️';
     if (mimeType.startsWith('video/')) return '🎥';
@@ -208,10 +222,13 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
   function renderFileList(spec: FileInputSpec): void {
     const list = fileLists.get(spec.name);
     if (!list) return;
+
     const files = fileState.get(spec.name) ?? [];
     clear(list);
+
     for (const file of files) {
       const icon = getFileIcon(file.type, file.name);
+
       list.append(
         h(
           'li',
@@ -222,17 +239,22 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
         ),
       );
     }
+
     list.hidden = files.length === 0;
   }
 
   function assignFiles(spec: FileInputSpec, incoming: readonly File[]): void {
     if (incoming.length === 0) return;
+
     const existing = fileState.get(spec.name) ?? [];
     const next = spec.multiple ? [...existing, ...incoming] : incoming.slice(0, 1);
+
     fileState.set(spec.name, next);
     renderFileList(spec);
+
     const zone = dropzones.get(spec.name);
     zone?.classList.remove('drag-active');
+
     setStatus(`${next.length} file${next.length === 1 ? '' : 's'} ready.`);
   }
 
@@ -250,7 +272,9 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
         target.value = '';
       },
     });
+
     const list = h('ul', { class: 'file-list', hidden: true });
+
     const zone = h(
       'div',
       {
@@ -288,9 +312,11 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
       input,
       list,
     );
+
     fileInputs.set(spec.name, input);
     fileLists.set(spec.name, list);
     dropzones.set(spec.name, zone);
+
     return zone;
   }
 
@@ -333,6 +359,7 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
     const id = `field-${spec.name}`;
     const control = buildControl(spec, id);
     const help = spec.help ? h('p', { class: 'field-help' }, spec.help) : null;
+
     return h(
       'div',
       { class: `field field-${spec.type}`, 'data-field': spec.name },
@@ -344,13 +371,17 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
 
   async function collectValues(): Promise<Record<string, InputValue>> {
     const values: Record<string, InputValue> = {};
+
     if (!current) return values;
+
     for (const spec of current.inputs) {
       const control = fields.querySelector<HTMLElement>(`#field-${CSS.escape(spec.name)}`);
+
       switch (spec.type) {
         case 'file': {
           const files = fileState.get(spec.name) ?? [];
           const read: ToolFile[] = [];
+
           for (const file of files) {
             read.push({
               name: file.name,
@@ -358,6 +389,7 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
               bytes: new Uint8Array(await file.arrayBuffer()),
             });
           }
+
           values[spec.name] = read;
           break;
         }
@@ -377,11 +409,13 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
           break;
       }
     }
+
     return values;
   }
 
   function renderPreview(preview: ToolPreview): HTMLElement {
     const pre = h('pre', { class: `preview preview-${preview.kind}`, tabindex: '0' });
+
     if (preview.kind === 'diff') {
       for (const line of preview.content.split('\n')) {
         const className = line.startsWith('+++') || line.startsWith('---')
@@ -393,26 +427,34 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
               : line.startsWith('-')
                 ? 'diff-line diff-del'
                 : 'diff-line diff-context';
+
         pre.append(h('span', { class: className }, `${line}\n`));
       }
     } else {
       pre.textContent = preview.content;
     }
+
     const wrapper = h('div', { class: 'preview-wrapper' }, pre);
+
     if (preview.truncated) {
       wrapper.append(h('p', { class: 'preview-note' }, 'Preview truncated. The download contains the full output.'));
     }
+
     return wrapper;
   }
 
   function renderResult(payload: ToolResult): void {
     revokeUrls();
+
     const nodes: Node[] = [h('p', { class: 'result-summary' }, payload.summary)];
+
     if (payload.files.length > 0) {
       const list = h('ul', { class: 'download-list' });
+
       for (const file of payload.files) {
         const url = URL.createObjectURL(new Blob([file.bytes as BlobPart], { type: file.mimeType }));
         objectUrls.push(url);
+
         list.append(
           h(
             'li',
@@ -422,11 +464,14 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
           ),
         );
       }
+
       nodes.push(h('h3', { class: 'result-heading' }, 'Download'), list);
     }
+
     if (payload.preview) {
       nodes.push(h('h3', { class: 'result-heading' }, 'Preview'), renderPreview(payload.preview));
     }
+
     result.replaceChildren(...nodes);
     result.hidden = false;
   }
@@ -434,8 +479,10 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
   async function run(): Promise<void> {
     const tool = current;
     if (!tool || controller) return;
+
     clearResult();
     setStatus('Reading input…');
+
     let values: Record<string, InputValue>;
     try {
       values = await collectValues();
@@ -449,6 +496,7 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
     cancelButton.disabled = false;
     setProgress(0, 'Starting…');
     setStatus('');
+
     try {
       const payload = await options.execute({
         tool,
@@ -456,6 +504,7 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
         onProgress: (fraction, label) => setProgress(fraction, label),
         signal: controller.signal,
       });
+
       renderResult(payload);
       setProgress(1, 'Done');
       setStatus(payload.summary);
@@ -477,12 +526,15 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
   function resetTool(): void {
     controller?.abort();
     fileState.clear();
+
     for (const input of fileInputs.values()) input.value = '';
+
     if (current) {
       for (const spec of current.inputs) {
         if (isFileSpec(spec)) renderFileList(spec);
       }
     }
+
     clearResult();
     setProgress(null);
     setStatus('');
@@ -499,25 +551,31 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
     clearResult();
     setProgress(null);
     setStatus('');
+
     toolTitle.textContent = tool.title;
     toolDescription.textContent = tool.description;
     fields.replaceChildren(...tool.inputs.map(renderField));
+
     runButton.disabled = false;
     cancelButton.disabled = true;
+
     for (const [id, button] of navButtons) {
       button.classList.toggle('active', id === tool.id);
       button.setAttribute('aria-current', id === tool.id ? 'true' : 'false');
     }
+
     document.title = `${tool.title} — filebox`;
   }
 
   function selectTool(id: string): void {
     const tool = getTool(id) ?? tools[0];
     if (!tool) return;
+
     if (location.hash !== `#${tool.id}`) {
       location.hash = tool.id;
       return; // the hashchange listener renders it
     }
+
     renderTool(tool);
   }
 
@@ -526,18 +584,21 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
     renderTool(getTool(requested) ?? tools[0]!);
   }
 
-  // Dropping anywhere on the page routes the files to the best matching
-  // file input of the current tool.
+  // global drag-drop handler
   window.addEventListener('dragover', (event) => event.preventDefault());
   window.addEventListener('drop', (event) => {
     event.preventDefault();
+
     const files = [...(event.dataTransfer?.files ?? [])];
     if (files.length === 0 || !current) return;
+
     const fileSpecs = current.inputs.filter(isFileSpec);
+
     if (fileSpecs.length === 0) {
       setStatus('This tool works on text, not files. Paste the text instead.', 'error');
       return;
     }
+
     const spec = fileSpecs.find((candidate) => files.some((file) => acceptsFile(candidate.accept, file))) ?? fileSpecs[0]!;
     assignFiles(spec, files);
   });
@@ -548,5 +609,6 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
     root.replaceChildren(h('p', { class: 'empty' }, 'No tools are registered.'));
     return;
   }
+
   syncFromHash();
 }

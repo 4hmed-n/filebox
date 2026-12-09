@@ -11,6 +11,7 @@ import './duplicate-finder';
 import './qr-generator';
 import './smart-organizer';
 import './ai-assistant';
+import './color-picker';
 
 /**
  * Importing this module registers every tool with the registry.

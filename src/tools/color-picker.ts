@@ -98,6 +98,9 @@ export const colorPicker: ToolPlugin = {
     ctx2d.drawImage(img, 0, 0);
     const imageData = ctx2d.getImageData(0, 0, canvas.width, canvas.height);
 
+    // Clean up object URL to prevent memory leak
+    URL.revokeObjectURL(url);
+
     const colors = extractDominantColors(imageData, numColors);
 
     // format output

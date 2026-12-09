@@ -106,14 +106,17 @@ export const batchRename: ToolPlugin = {
 
     for (const file of files) {
       let newName = file.name;
-      const ext = newName.includes('.') ? newName.split('.').pop() : '';
-      const baseName = ext ? newName.slice(0, newName.lastIndexOf('.')) : newName;
+      const lastDot = newName.lastIndexOf('.');
+      const ext = lastDot > 0 ? newName.substring(lastDot + 1) : '';
+      const baseName = ext ? newName.substring(0, lastDot) : newName;
 
       switch (mode) {
         case 'replace': {
           const find = (ctx.values['findText'] as string) || '';
           const replace = (ctx.values['replaceText'] as string) || '';
-          newName = baseName.replace(new RegExp(find, 'g'), replace) + (ext ? '.' + ext : '');
+          // Escape regex special characters to prevent crashes
+          const escapedFind = find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          newName = baseName.replace(new RegExp(escapedFind, 'g'), replace) + (ext ? '.' + ext : '');
           break;
         }
         case 'prefix': {

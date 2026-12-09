@@ -12,8 +12,9 @@ function levenshtein(a: string, b: string): number {
   for (let i = 0; i <= b.length; i++) {
     matrix[i] = [i];
   }
+  const firstRow = matrix[0]!;
   for (let j = 0; j <= a.length; j++) {
-    matrix[0][j] = j;
+    firstRow[j] = j;
   }
 
   for (let i = 1; i <= b.length; i++) {

@@ -194,16 +194,29 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
     result.hidden = true;
   }
 
+  function getFileIcon(mimeType: string, name: string): string {
+    if (mimeType.startsWith('image/')) return '🖼️';
+    if (mimeType.startsWith('video/')) return '🎥';
+    if (mimeType.startsWith('audio/')) return '🎵';
+    if (mimeType.includes('pdf')) return '📄';
+    if (mimeType.includes('json')) return '📋';
+    if (mimeType.includes('csv') || mimeType.includes('text')) return '📊';
+    if (name.endsWith('.zip') || name.endsWith('.tar') || name.endsWith('.gz')) return '🗜️';
+    return '📁';
+  }
+
   function renderFileList(spec: FileInputSpec): void {
     const list = fileLists.get(spec.name);
     if (!list) return;
     const files = fileState.get(spec.name) ?? [];
     clear(list);
     for (const file of files) {
+      const icon = getFileIcon(file.type, file.name);
       list.append(
         h(
           'li',
           { class: 'file-item' },
+          h('span', { class: 'file-icon' }, icon),
           h('span', { class: 'file-name' }, file.name),
           h('span', { class: 'file-size' }, formatBytes(file.size)),
         ),

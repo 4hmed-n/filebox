@@ -107,6 +107,7 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
           type: 'button',
           class: 'tool-button',
           'data-tool-id': tool.id,
+          'data-magnetic': 'true',
           onClick: () => selectTool(tool.id),
         },
         h('span', { class: 'tool-button-title' }, tool.title),
@@ -124,7 +125,7 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
   const toolDescription = h('p', { class: 'tool-description' });
   const fields = h('div', { class: 'fields' });
 
-  const runButton = h('button', { type: 'submit', class: 'btn btn-primary', 'data-action': 'run' }, 'Run tool');
+  const runButton = h('button', { type: 'submit', class: 'btn btn-premium', 'data-action': 'run', 'data-magnetic': 'true' }, 'Run tool');
   const cancelButton = h(
     'button',
     { type: 'button', class: 'btn', 'data-action': 'cancel', disabled: true, onClick: () => controller?.abort() },
@@ -153,7 +154,7 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
 
   const main = h(
     'main',
-    { class: 'tool-panel' },
+    { class: 'tool-panel', 'data-reveal': 'right', 'data-reveal-delay': '100' },
     toolTitle,
     toolDescription,
     form,
@@ -164,14 +165,14 @@ export function mountApp(root: HTMLElement, options: AppOptions): void {
   root.replaceChildren(
     h(
       'header',
-      { class: 'app-header' },
-      h('h1', null, 'filebox'),
+      { class: 'app-header', 'data-reveal': 'up' },
+      h('h1', { class: 'text-gradient-animated' }, 'filebox'),
       h('p', { class: 'tagline' }, 'Eight file tools that run entirely in this browser tab. Nothing is uploaded.'),
     ),
     h('div', { class: 'app-body' }, nav, main),
     h(
       'footer',
-      { class: 'app-footer' },
+      { class: 'app-footer', 'data-reveal': 'up' },
       h('p', null, 'Every tool runs locally: your files never leave this page.'),
     ),
   );

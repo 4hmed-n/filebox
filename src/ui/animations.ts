@@ -36,7 +36,6 @@ export class PremiumAnimations {
    */
   revealElement(el: HTMLElement): void {
     const delay = Number(el.dataset.revealDelay || 0);
-    const direction = el.dataset.reveal || 'up';
 
     setTimeout(() => {
       el.style.transition = 'all 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
@@ -125,7 +124,7 @@ export class PremiumAnimations {
     const interval = setInterval(() => {
       el.textContent = finalText
         .split('')
-        .map((letter, index) => {
+        .map((_letter, index) => {
           if (index < iteration) return finalText[index];
           return chars[Math.floor(Math.random() * chars.length)];
         })

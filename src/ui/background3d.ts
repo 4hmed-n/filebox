@@ -106,7 +106,7 @@ export class Background3D {
       this.velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.02;
 
       // random color from scheme
-      const randomColor = colors[Math.floor(Math.random() * colors.length)];
+      const randomColor = colors[Math.floor(Math.random() * colors.length)] ?? colors[0]!;
       color.setHex(randomColor);
       particleColors[i * 3] = color.r;
       particleColors[i * 3 + 1] = color.g;
@@ -144,20 +144,26 @@ export class Background3D {
     this.animationId = requestAnimationFrame(() => this.animate());
 
     if (this.particles && this.velocities) {
-      const positions = this.particles.geometry.attributes.position.array as Float32Array;
+      const posAttr = this.particles.geometry.attributes.position;
+      if (!posAttr) return;
+      const positions = posAttr.array as Float32Array;
       const velocities = this.velocities;
 
       for (let i = 0; i < this.config.particleCount; i++) {
         const idx = i * 3;
-        positions[idx] += (velocities[idx] || 0) * this.config.speed;
-        positions[idx + 1] += (velocities[idx + 1] || 0) * this.config.speed;
-        positions[idx + 2] += (velocities[idx + 2] || 0) * this.config.speed;
+        const px = positions[idx] ?? 0;
+        const py = positions[idx + 1] ?? 0;
+        const pz = positions[idx + 2] ?? 0;
+
+        positions[idx] = px + (velocities[idx] ?? 0) * this.config.speed;
+        positions[idx + 1] = py + (velocities[idx + 1] ?? 0) * this.config.speed;
+        positions[idx + 2] = pz + (velocities[idx + 2] ?? 0) * this.config.speed;
 
         // wrap around bounds
         const bound = 80;
-        if (Math.abs(positions[idx] || 0) > bound) positions[idx] = (positions[idx] || 0) * -0.9;
-        if (Math.abs(positions[idx + 1] || 0) > bound) positions[idx + 1] = (positions[idx + 1] || 0) * -0.9;
-        if (Math.abs(positions[idx + 2] || 0) > bound) positions[idx + 2] = (positions[idx + 2] || 0) * -0.9;
+        if (Math.abs(positions[idx]!) > bound) positions[idx] = positions[idx]! * -0.9;
+        if (Math.abs(positions[idx + 1]!) > bound) positions[idx + 1] = positions[idx + 1]! * -0.9;
+        if (Math.abs(positions[idx + 2]!) > bound) positions[idx + 2] = positions[idx + 2]! * -0.9;
       }
 
       this.particles.geometry.attributes.position.needsUpdate = true;

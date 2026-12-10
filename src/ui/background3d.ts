@@ -166,7 +166,7 @@ export class Background3D {
         if (Math.abs(positions[idx + 2]!) > bound) positions[idx + 2] = positions[idx + 2]! * -0.9;
       }
 
-      this.particles.geometry.attributes.position.needsUpdate = true;
+      posAttr.needsUpdate = true;
 
       // subtle camera movement following mouse
       this.camera.position.x += (this.mouseX * 10 - this.camera.position.x) * 0.02;

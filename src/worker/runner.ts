@@ -14,6 +14,11 @@
  */
 
 import type { InputValue, ToolResult } from '../types';
+import { getTool } from '../registry';
+
+// Static import so every tool registers itself before any message is handled.
+// A dynamic import here would race with the first run request.
+import '../tools/index';
 
 interface RunRequest {
   toolId: string;
@@ -35,13 +40,6 @@ interface ErrorMessage {
   type: 'error';
   message: string;
 }
-
-// Import the registry and all tools so they are available in the worker.
-import('../tools/index').catch((error) => {
-  console.error('Failed to load tools in worker:', error);
-});
-
-import { getTool } from '../registry';
 
 self.onmessage = async (event: MessageEvent<RunRequest>) => {
   const { toolId, values } = event.data;
